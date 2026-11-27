@@ -64,13 +64,41 @@ def reconstruir(detalles, residual):
 
     return reconstruida
 
+def starlet(imagen, niveles, h):
+    detalles = []
+    for nivel in range(niveles):
+        paso = 2**nivel
+        largo = (len(h)-1) * paso + 1 #nuevo largo del filtro, considerando que se le agregaran ceros ("filtro agujereado")
+        nuevofiltro = np.zeros(largo)
+        #para starlet ahora en vez de reducir la imagen, tenemos que agrandar el filtro
+        for i in range(len(h)):
+            nuevofiltro[i*paso] = h[i]
+
+        suavizada = filtro(imagen, nuevofiltro)
+        detalle = imagen - suavizada
+        detalles.insert(0, detalle) #seguimos guardando los detalles de la capa más gruesa a la más delgada
+        imagen = suavizada
+
+    residual = imagen
+    reconstruida = residual
+    #reconstruimos la imagen con la inversa de la transformada, lo que es simplemente sumar las capas y el residual
+    for capa in detalles:
+        reconstruida = reconstruida + capa
+
+    return detalles, residual, reconstruida
 niveles = 5
 detalles, residual = piramide(L, niveles, h)
 reconstruida = reconstruir(detalles, residual)
 
+detalles_st, residual_st, reconstruida_st = starlet(L, niveles, h)
+
 RMSE = np.sqrt(np.mean((L - reconstruida)**2))
 print("RMSE piramide Laplaciana:", RMSE)
 
+RMSE_st = np.sqrt(np.mean((L - reconstruida_st)**2))
+print("RMSE starlet:", RMSE_st)
+
+#__________________________________________
 suavizada = filtro(L, h)
 print(L.shape)
 print(suavizada.shape)

@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import tifffile
+from skimage.transform import resize
 
 imagen = tifffile.imread("cathedral.tif") #cargamos la imagen
 imagen = np.array(imagen, dtype = float)
@@ -29,6 +30,17 @@ def filtro(imagen, kernel):
         completo[:, i] = np.convolve(padding, kernel, mode = "valid") 
 
     return completo
+
+#de la clase 19 sabemos que para armar la pirámide laplaciana debemos suavizar (desenfocar) la imagen con un filtro
+#gausseano pequeño y lugo achicarla a la mitad. 
+def achicaryrestar(imagen):
+    suavizada = filtro(imagen, h)
+    siguientenivel = suavizada[::2, ::2] #el siguiente nivel usa la imagen reducida a la mitad de su tamaño 
+
+    ipararestar = resize(siguientenivel, imagen.shape, order=1)
+    #tenemos que guardar la diferencia con la imagen desenfocada (la que se tuvo que agrandar para que la resta fuera valida)
+    diferencia = imagen - ipararestar
+    return siguientenivel, diferencia
 
 suavizada = filtro(L, h)
 print(L.shape)

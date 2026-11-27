@@ -13,10 +13,10 @@ else:
 
 L = (L - L.min())/ (L.max() - L.min()) #normalizamos la luminancia para que los valores queden entre 0 y 1
 h = np.array([1, 4, 6, 4, 1])/ 16 #filtro B3 spline paraq la starlet
-mitad = len(h)// 2 #este será el centro el filtro
 
 #definimos una función que se encargue de suavizar la imagen con el kernel, hacemos el filtro tal que sea separable
 def filtro(imagen, kernel):
+    mitad = len(kernel)// 2 #este será el centro el filtro
     #primero lo aplicamos a las filas
     filas = np.zeros(imagen.shape)
     for i in range(imagen.shape[0]):
@@ -42,6 +42,35 @@ def achicaryrestar(imagen):
     diferencia = imagen - ipararestar
     return siguientenivel, diferencia
 
+def piramide(imagen, niveles, kernel):
+    imagen1 = imagen
+    detalles = []
+
+    for nivel in range(niveles):
+        siguientenivel = achicaryrestar(imagen1)[0]
+        diferencia = achicaryrestar(imagen1)[1]
+        detalles.insert(0, diferencia) #se guarda el detalle de la más gruesa a la más fina
+        imagen1 = siguientenivel
+    residual = imagen1
+
+    return detalles, residual
+
+def reconstruir(detalles, residual):
+    reconstruida = residual
+    for i in range(len(detalles)): #se recorre de la capa más gruesa a la más fina
+        capa = detalles[i]
+        expandida = resize(reconstruida, capa.shape, order = 1) #agrandamos para poder sumar el detalle
+        reconstruida = expandida + capa
+
+    return reconstruida
+
+niveles = 5
+detalles, residual = piramide(L, niveles, h)
+reconstruida = reconstruir(detalles, residual)
+
+RMSE = np.sqrt(np.mean((L - reconstruida)**2))
+print("RMSE piramide Laplaciana:", RMSE)
+
 suavizada = filtro(L, h)
 print(L.shape)
 print(suavizada.shape)
@@ -52,7 +81,7 @@ plt.imshow(L, cmap = "gray")
 plt.title("Original")
 
 plt.subplot(1,2,2)
-plt.imshow(suavizada, cmap = "gray")
-plt.title("Suavizada")
+plt.imshow(reconstruida, cmap = "gray")
+plt.title("Reconstruida")
 
 plt.show()

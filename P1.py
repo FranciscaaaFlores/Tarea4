@@ -6,11 +6,8 @@ from skimage.transform import resize
 imagen = tifffile.imread("cathedral.tif") #cargamos la imagen
 imagen = np.array(imagen, dtype = float)
 
-if imagen.ndim == 3: #si la imagen es RGB
-    L = 0.299 * imagen[:, :, 0] + 0.587 * imagen[:, :, 1] + 0.114 * imagen[:, :, 2]
-else:
-    L = imagen
-
+L = 0.299 * imagen[:, :, 0] + 0.587 * imagen[:, :, 1] + 0.114 * imagen[:, :, 2]
+L = np.log(1 + L) #agregamos la comprensión logaritmica para imagen HDR que se menciona en el enunciado
 L = (L - L.min())/ (L.max() - L.min()) #normalizamos la luminancia para que los valores queden entre 0 y 1
 h = np.array([1, 4, 6, 4, 1])/ 16 #filtro B3 spline paraq la starlet
 
@@ -99,10 +96,6 @@ RMSE_st = np.sqrt(np.mean((L - reconstruida_st)**2))
 print("RMSE starlet:", RMSE_st)
 
 #__________________________________________
-suavizada = filtro(L, h)
-print(L.shape)
-print(suavizada.shape)
-
 plt.figure(figsize=(10,5))
 plt.subplot(1,2,1)
 plt.imshow(L, cmap = "gray")
@@ -111,5 +104,32 @@ plt.title("Original")
 plt.subplot(1,2,2)
 plt.imshow(reconstruida, cmap = "gray")
 plt.title("Reconstruida")
+#________________________________--
 
+plt.figure(figsize=(10, 6))
+
+for nivel in range(niveles):
+    plt.subplot(2, 3, nivel + 1)
+    plt.imshow(detalles[nivel], cmap="gray")
+    plt.title(f"Piramide nivel {niveles - nivel} {detalles[nivel].shape}")
+
+plt.subplot(2, 3, 6)
+plt.imshow(residual, cmap="gray")
+plt.title(f"Piramide residual {residual.shape}")
+
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(10, 6))
+
+for nivel in range(niveles):
+    plt.subplot(2, 3, nivel + 1)
+    plt.imshow(detalles_st[nivel], cmap="gray")
+    plt.title(f"Starlet nivel {niveles - nivel} {detalles_st[nivel].shape}")
+
+plt.subplot(2, 3, 6)
+plt.imshow(residual_st, cmap="gray")
+plt.title(f"Starlet residual {residual_st.shape}")
+
+plt.tight_layout()
 plt.show()

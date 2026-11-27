@@ -96,40 +96,101 @@ RMSE_st = np.sqrt(np.mean((L - reconstruida_st)**2))
 print("RMSE starlet:", RMSE_st)
 
 #__________________________________________
-plt.figure(figsize=(10,5))
-plt.subplot(1,2,1)
-plt.imshow(L, cmap = "gray")
+#plt.figure(figsize=(10,5))
+#plt.subplot(1,2,1)
+#plt.imshow(L, cmap = "gray")
+#plt.title("Original")
+
+#plt.subplot(1,2,2)
+#plt.imshow(reconstruida, cmap = "gray")
+#plt.title("Reconstruida")
+#________________________________--
+def umbralduro(alpha, capa):
+    #definimos el umbral relativo tal como se indica en el enunciado
+    umbral = alpha * np.max(np.abs(capa))
+    filas = capa.shape[0]
+    columnas = capa.shape[1]
+
+    #utilizamos un contador para saber cuantos coeficientes fueron conservados por capa y al final sacar el porcentaje 
+    contador = 0
+    for fila in range(filas):
+        for col in range(columnas):
+            #se colocan en 0 los coeficientes que son menores al umbral duro definido por alpha
+            if np.abs(capa[fila, col] < umbral):
+                capa[fila, col] = 0
+            #luego, si este no se colocó en cero se cuenta
+            if capa[fila, col] != 0:
+                contador += 1
+
+    #finalmente con la cantidad total de coeficientes por capa sacamos el porcentaje
+    porcentajecoef = (contador/capa.size) * 100
+    return capa, porcentajecoef
+
+a = 0.1
+detallesconu = []
+for capa in detalles:
+    capau, porcentaje = umbralduro(a, capa)
+    detallesconu.append(capau)
+    print("pirámide (%)", porcentaje)
+
+reconstruidaconu= reconstruir(detallesconu, residual)
+
+detallesconu_st= []
+for capa in detalles_st:
+    capau, porcentaje = umbralduro(a, capa)
+    detallesconu_st.append(capau)
+    print("starlet (%)", porcentaje)
+
+reconstruidaconu_st = residual_st + np.sum(detallesconu_st, axis = 0)
+
+#_____descomentar para graficar los 5 niveles de loa pirámide y de la starlet
+# plt.figure(figsize=(10, 6))
+
+# for nivel in range(niveles):
+#     plt.subplot(2, 3, nivel + 1)
+#     plt.imshow(detalles[nivel], cmap="gray")
+#     plt.title(f"Piramide nivel {niveles - nivel} {detalles[nivel].shape}")
+
+# plt.subplot(2, 3, 6)
+# plt.imshow(residual, cmap="gray")
+# plt.title(f"Piramide residual {residual.shape}")
+
+# plt.tight_layout()
+# plt.show()
+
+# plt.figure(figsize=(10, 6))
+
+# for nivel in range(niveles):
+#     plt.subplot(2, 3, nivel + 1)
+#     plt.imshow(detalles_st[nivel], cmap="gray")
+#     plt.title(f"Starlet nivel {niveles - nivel} {detalles_st[nivel].shape}")
+
+# plt.subplot(2, 3, 6)
+# plt.imshow(residual_st, cmap="gray")
+# plt.title(f"Starlet residual {residual_st.shape}")
+
+# plt.tight_layout()
+# plt.show()
+
+##########################
+plt.figure(figsize=(10, 5))
+plt.subplot(1, 2, 1)
+plt.imshow(L, cmap="gray")
 plt.title("Original")
 
-plt.subplot(1,2,2)
-plt.imshow(reconstruida, cmap = "gray")
-plt.title("Reconstruida")
-#________________________________--
+plt.subplot(1, 2, 2)
+plt.imshow(reconstruidaconu, cmap="gray")
+plt.title("Reconstrucción pirámide")
 
-plt.figure(figsize=(10, 6))
+plt.figure(figsize=(10, 5))
+plt.subplot(1, 2, 1)
+plt.imshow(L, cmap="gray")
+plt.title("Original")
 
-for nivel in range(niveles):
-    plt.subplot(2, 3, nivel + 1)
-    plt.imshow(detalles[nivel], cmap="gray")
-    plt.title(f"Piramide nivel {niveles - nivel} {detalles[nivel].shape}")
+plt.subplot(1, 2, 2)
+plt.imshow(reconstruidaconu_st, cmap="gray")
+plt.title("Reconstrucción starlet")
 
-plt.subplot(2, 3, 6)
-plt.imshow(residual, cmap="gray")
-plt.title(f"Piramide residual {residual.shape}")
-
-plt.tight_layout()
 plt.show()
 
-plt.figure(figsize=(10, 6))
 
-for nivel in range(niveles):
-    plt.subplot(2, 3, nivel + 1)
-    plt.imshow(detalles_st[nivel], cmap="gray")
-    plt.title(f"Starlet nivel {niveles - nivel} {detalles_st[nivel].shape}")
-
-plt.subplot(2, 3, 6)
-plt.imshow(residual_st, cmap="gray")
-plt.title(f"Starlet residual {residual_st.shape}")
-
-plt.tight_layout()
-plt.show()

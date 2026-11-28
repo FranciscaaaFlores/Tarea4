@@ -172,14 +172,53 @@ reconstruidaconu_st = residual_st + np.sum(detallesconu_st, axis = 0)
 # plt.tight_layout()
 # plt.show()
 
-##########################
+#__________________descomentar para ver Plots para umbral duro
+# plt.figure(figsize=(10, 5))
+# plt.subplot(1, 2, 1)
+# plt.imshow(L, cmap="gray")
+# plt.title("Original")
+
+# plt.subplot(1, 2, 2)
+# plt.imshow(reconstruidaconu, cmap="gray")
+# plt.title("Reconstrucción pirámide")
+
+# plt.figure(figsize=(10, 5))
+# plt.subplot(1, 2, 1)
+# plt.imshow(L, cmap="gray")
+# plt.title("Original")
+
+# plt.subplot(1, 2, 2)
+# plt.imshow(reconstruidaconu_st, cmap="gray")
+# plt.title("Reconstrucción starlet")
+
+# plt.show()
+#_________________
+
+#Hay que tener en cuenta que las capas están de la más gruesa a la más fina
+ganancias = [3, 2, 1, 0.2, 0.3]
+#Para esta parte se usa la misma lógica que para el umbral duro, es decir, se recorren las capas y se modifican
+def ganancia(arreglo, capas):
+    capasmod = []
+
+    for i in range(len(capas)):
+        capam = capas[i] * arreglo[i]
+        capasmod.append(capam)
+
+    return capasmod
+
+detallesconm = ganancia(ganancias, detalles)
+reconstruidaconm = reconstruir(detallesconm, residual)
+
+detallesconm_st = ganancia(ganancias, detalles_st)
+reconstruidaconm_st = residual_st + np.sum(detallesconm_st, axis = 0)
+
 plt.figure(figsize=(10, 5))
 plt.subplot(1, 2, 1)
 plt.imshow(L, cmap="gray")
 plt.title("Original")
 
 plt.subplot(1, 2, 2)
-plt.imshow(reconstruidaconu, cmap="gray")
+plt.imshow(reconstruidaconm, cmap="gray")
 plt.title("Reconstrucción pirámide")
 
 plt.figure(figsize=(10, 5))
@@ -188,9 +227,7 @@ plt.imshow(L, cmap="gray")
 plt.title("Original")
 
 plt.subplot(1, 2, 2)
-plt.imshow(reconstruidaconu_st, cmap="gray")
+plt.imshow(reconstruidaconm_st, cmap="gray")
 plt.title("Reconstrucción starlet")
 
 plt.show()
-
-

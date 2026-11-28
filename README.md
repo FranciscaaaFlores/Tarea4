@@ -17,7 +17,7 @@ de niveles y su posterior reconstrucción.
 recibe dos parámetros:
   1. **"arreglo"**: Un arreglo que contiene la misma cantidad de elementos como capas tiene la implementación de pirámide laplaciana o starlet. Cada elemento
 determina un "peso" o ganancia por el cual se puede amplificar o atenuar cierta capa.
-  2. **"capas"**: Un nivel/capa de cualquier implementación, ya sea pirámide laplaciana o starlet.
+  2. **"capas"**: Lista con las capas de cualquier implementación, ya sea pirámide laplaciana o starlet.
 
 ### Cómo usar:
 El código no cuenta con interfaz gráfica, sino más bien con sus respectivas líneas en donde se hace cada llamado de función. Además, cabe mencionar
